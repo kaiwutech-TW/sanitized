@@ -21,7 +21,58 @@ impl MacApp {
         let mut update_now = false;
         let mut clear_key = false;
         let mut open_sig = false;
+        let up = self.updater.snapshot();
+        let mut toggle_auto: Option<bool> = None;
         egui::ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
+            // ---- automatic updates
+            card(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(t!("自動更新")).size(17.0).strong());
+                    if up.busy {
+                        pill(ui, t!("更新中…"), WARN);
+                    } else if self.prefs.auto_update_rules {
+                        pill(ui, t!("已開啟"), GOOD);
+                    } else {
+                        pill(ui, t!("已關閉"), WARN);
+                    }
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if ui.add_enabled(!up.busy, egui::Button::new(t!("立即檢查全部"))).clicked() {
+                            update_now = true;
+                        }
+                    });
+                });
+                let mut on = self.prefs.auto_update_rules;
+                if ui.checkbox(&mut on, t!("在背景自動更新病毒碼（視窗關閉、只剩選單列圖示時也會更新）")).changed() {
+                    toggle_auto = Some(on);
+                }
+                ui.label(RichText::new(t!("每 6 小時下載一次線上規則；有 MalwareBazaar 金鑰時每天更新一次指紋；macOS 更新 XProtect 後 10 分鐘內自動套用，不必重新開啟本程式。")).size(12.0).color(SUBTLE));
+                if up.reloaded > 0 {
+                    ui.label(RichText::new(tf!("上次套用新規則：{}", util::clock(up.reloaded))).size(11.5).color(FAINT));
+                }
+            });
+
+            // ---- online rules
+            card(ui, |ui| {
+                let meta = sources::feed_meta();
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(t!("線上規則")).size(17.0).strong());
+                    if meta.checked > 0 {
+                        pill(ui, t!("已啟用"), GOOD);
+                    } else {
+                        pill(ui, t!("尚未下載"), WARN);
+                    }
+                });
+                ui.label(RichText::new(t!("本專案在 GitHub 上維護的病毒碼清單（格式與自訂病毒碼相同）。新發現的威脅加進清單後，所有使用者會在幾小時內自動收到，不必等新版本。不需要金鑰，也不會傳送任何關於這台 Mac 的資料。")).size(12.5).color(SUBTLE));
+                ui.label(RichText::new(t!("安全設計：會誤中一般檔案（例如應用程式、文件、常見的啟動項目）的位置規則會被拒絕，避免清單出錯時誤隔離。")).size(12.0).color(FAINT));
+                if meta.checked > 0 {
+                    ui.label(RichText::new(tf!("目前有 {} 條規則 · 上次下載 {} · 內容更新於 {}", count(Source::Online), util::date(meta.checked), util::date(meta.changed))).size(12.5));
+                }
+                if let Some(s) = &up.feed_msg {
+                    ui.label(RichText::new(crate::i18n::tr(s)).size(12.5).color(if s.starts_with('✓') { GOOD } else { WARN }));
+                }
+                ui.hyperlink_to(RichText::new(t!("在 GitHub 查看線上規則")).size(12.5).color(LINK), Source::Online.url());
+            });
+
             // ---- Apple XProtect
             card(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -55,7 +106,7 @@ impl MacApp {
                 let meta = sources::mb_meta();
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(t!("MalwareBazaar（abuse.ch）")).size(17.0).strong());
-                    if self.mb_job.is_some() {
+                    if up.busy && self.mb_has_key {
                         pill(ui, t!("更新中…"), WARN);
                     } else if count(Source::MalwareBazaar) > 0 {
                         pill(ui, t!("已啟用"), GOOD);
@@ -73,7 +124,7 @@ impl MacApp {
                 if count(Source::MalwareBazaar) > 0 {
                     ui.label(RichText::new(tf!("目前有 {} 筆指紋 · 更新於 {}", count(Source::MalwareBazaar), util::date(meta.updated))).size(12.5));
                 }
-                if let Some(s) = &self.mb_status {
+                if let Some(s) = up.mb_msg.as_ref().or(self.mb_status.as_ref()) {
                     ui.label(RichText::new(crate::i18n::tr(s)).size(12.5).color(if s.starts_with('✓') { GOOD } else { WARN }));
                 }
                 ui.horizontal(|ui| {
@@ -85,7 +136,7 @@ impl MacApp {
                     }
                 });
                 ui.horizontal(|ui| {
-                    if self.mb_has_key && self.mb_job.is_none() && ui.button(t!("立即更新")).clicked() {
+                    if self.mb_has_key && !up.busy && ui.button(t!("立即更新")).clicked() {
                         update_now = true;
                     }
                     if self.mb_has_key && ui.button(t!("清除金鑰")).clicked() {
@@ -115,7 +166,7 @@ impl MacApp {
                     with_rules.len(),
                     count(Source::ObjectiveSee)
                 )).size(12.5).color(SUBTLE));
-                ui.label(RichText::new(t!("家族名稱本身不直接當作規則，因為有些是常見單字（例如 Dummy、Snake），會造成誤判。這份清單由人工整理，需要隨新版本手動更新。")).size(12.0).color(FAINT));
+                ui.label(RichText::new(t!("家族名稱本身不直接當作規則，因為有些是常見單字（例如 Dummy、Snake），會造成誤判。這份清單由人工整理，隨新版本更新；新發現的位置會先加進「線上規則」。")).size(12.0).color(FAINT));
                 ui.label(RichText::new(t!("已有規則的家族")).size(12.5).strong());
                 ui.label(RichText::new(with_rules.join(t!("、"))).size(12.5));
                 egui::CollapsingHeader::new(RichText::new(tf!("收錄的 {} 個家族名稱", fams.len())).size(12.5)).id_salt("os_fams").show(ui, |ui| {
@@ -163,19 +214,25 @@ impl MacApp {
                 }
             }
         }
-        if update_now && self.mb_job.is_none() {
-            self.mb_status = Some(t!("正在從 MalwareBazaar 下載…").into());
-            self.mb_job = Some(Job::spawn(|_| match sources::mb_key() {
-                Some(k) => sources::update_malwarebazaar(&k),
-                None => Err(t!("沒有金鑰").into()),
-            }));
+        if let Some(on) = toggle_auto {
+            self.prefs.auto_update_rules = on;
+            self.prefs.save();
+            self.updater.enabled.store(on, std::sync::atomic::Ordering::Relaxed);
+        }
+        if update_now {
+            self.mb_status = None;
+            self.updater.update_now();
+            self.say(ui.ctx(), t!("正在檢查病毒碼更新…"));
         }
         if clear_key {
             let _ = sources::set_mb_key("");
             let _ = std::fs::remove_file(sources::mb_file());
             self.mb_has_key = false;
             self.mb_status = Some(t!("已清除金鑰與下載的指紋").into());
-            self.rules_job = Some(Job::spawn(|_| RuleSet::load()));
+            self.updater.state.lock().unwrap().mb_msg = None;
+            if self.rules_job.is_none() {
+                self.rules_job = Some(Job::spawn(|_| RuleSet::load()));
+            }
         }
         if open_sig {
             let f = crate::av::signatures_file();

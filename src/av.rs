@@ -271,7 +271,8 @@ pub struct RuleSet {
     pub names: Vec<NameRule>,
     pub agents: Vec<NameRule>,
     pub patterns: Vec<PatternRule>,
-    pub ext_ids: HashMap<String, String>,
+    /// Blocked browser extensions: id → (name, source).
+    pub ext_ids: HashMap<String, (String, Source)>,
     pub eicar: Vec<u8>,
     pub version: String,
     pub count: usize,
@@ -361,41 +362,11 @@ impl RuleSet {
             }
         }
 
-        // Extra signatures the person (or an update) placed in signatures.txt:
-        //   <sha256> <size> <name>        hash+size rule
-        //   path <regex> <name>           path rule
-        //   ext <extension-id> <name>     blocked browser extension
-        let mut extra = 0;
-        if let Ok(text) = fs::read_to_string(signatures_file()) {
-            for line in text.lines() {
-                let line = line.trim();
-                if line.is_empty() || line.starts_with('#') {
-                    continue;
-                }
-                let parts: Vec<&str> = line.splitn(3, char::is_whitespace).collect();
-                if parts.len() < 3 {
-                    continue;
-                }
-                match parts[0] {
-                    "path" => {
-                        if let Ok(re) = Regex::new(parts[1]) {
-                            r.names.push(NameRule { re, name: parts[2].to_string(), kind: ThreatKind::Malware, source: Source::User });
-                            extra += 1;
-                        }
-                    }
-                    "ext" => {
-                        r.ext_ids.insert(parts[1].to_string(), parts[2].to_string());
-                        extra += 1;
-                    }
-                    h if h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit()) => {
-                        if let Ok(size) = parts[1].parse::<u64>() {
-                            r.add_hash(size, h, parts[2], ThreatKind::Malware, Source::User);
-                            extra += 1;
-                        }
-                    }
-                    _ => {}
-                }
-            }
+        // Extra signatures the person placed in signatures.txt (format: see `add_rule_lines`).
+        let extra = fs::read_to_string(signatures_file()).map(|t| r.add_rule_lines(&t, Source::User)).unwrap_or(0);
+        // Online rules downloaded from the project's repository (same format).
+        if let Ok(text) = fs::read_to_string(sources::feed_file()) {
+            r.add_rule_lines(&text, Source::Online);
         }
         // Objective-See: install locations of documented Mac malware families.
         for (re, fam, malware) in sources::OBJECTIVE_SEE_ARTIFACTS {
@@ -426,7 +397,9 @@ impl RuleSet {
             *per.entry(n.source).or_default() += 1;
         }
         *per.entry(Source::Builtin).or_default() += r.patterns.len();
-        *per.entry(Source::User).or_default() += r.ext_ids.len();
+        for src in r.ext_ids.values().map(|(_, s)| *s).collect::<Vec<_>>() {
+            *per.entry(src).or_default() += 1;
+        }
         if let Some(x) = &r.xprotect {
             *per.entry(Source::XProtect).or_default() += x.loaded;
         }
@@ -437,9 +410,83 @@ impl RuleSet {
         r
     }
 
+    /// Rules in the signatures.txt format, one per line ('#' starts a comment):
+    ///   <sha256> <size> <name>        hash+size rule
+    ///   path <regex> <name>           path rule
+    ///   ext <extension-id> <name>     blocked browser extension
+    /// The first word may name where the rule comes from, so results credit that source:
+    /// `path@objective-see …`, `<sha256>@malwarebazaar …` (see `Source::from_tag`); without
+    /// a tag the rule belongs to `origin`, the file it was read from. Path rules from the
+    /// online feed that would match ordinary files are refused (tagged or not), so a mistake
+    /// in the feed cannot quarantine half the Mac. Returns how many rules were added.
+    pub fn add_rule_lines(&mut self, text: &str, origin: Source) -> usize {
+        let mut n = 0;
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let parts: Vec<&str> = line.splitn(3, char::is_whitespace).collect();
+            if parts.len() < 3 || parts[2].trim().is_empty() {
+                continue;
+            }
+            let (word, source) = match parts[0].split_once('@') {
+                Some((w, tag)) => match Source::from_tag(tag) {
+                    Some(src) => (w, src),
+                    None => continue,
+                },
+                None => (parts[0], origin),
+            };
+            let name = parts[2].trim();
+            match word {
+                "path" => {
+                    if let Ok(re) = Regex::new(parts[1]) {
+                        if origin == Source::Online && too_broad(&re) {
+                            continue;
+                        }
+                        self.names.push(NameRule { re, name: name.to_string(), kind: ThreatKind::Malware, source });
+                        n += 1;
+                    }
+                }
+                "ext" => {
+                    self.ext_ids.insert(parts[1].to_string(), (name.to_string(), source));
+                    n += 1;
+                }
+                h if h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit()) => {
+                    if let Ok(size) = parts[1].parse::<u64>() {
+                        self.add_hash(size, h, name, ThreatKind::Malware, source);
+                        n += 1;
+                    }
+                }
+                _ => {}
+            }
+        }
+        n
+    }
+
     fn add_hash(&mut self, size: u64, sha: &str, name: &str, kind: ThreatKind, source: Source) {
         self.hash.entry(size).or_default().push(HashRule { sha256: sha.to_lowercase(), name: name.to_string(), kind, source });
     }
+}
+
+/// A path rule that matches ordinary places (an app, a document, a typical launch agent).
+pub(crate) fn too_broad(re: &Regex) -> bool {
+    let h = util::home();
+    let h = h.to_string_lossy();
+    let probes = [
+        String::new(),
+        "/".into(),
+        "/Applications/Safari.app".into(),
+        "/Applications/Safari.app/Contents/MacOS/Safari".into(),
+        "/usr/local/bin/node".into(),
+        "/opt/homebrew/bin/brew".into(),
+        "/Library/LaunchDaemons/com.example.helper.plist".into(),
+        format!("{h}/Library/LaunchAgents/com.example.agent.plist"),
+        format!("{h}/Documents/notes.txt"),
+        format!("{h}/Downloads/setup.dmg"),
+        format!("{h}/Library/Application Support/Example/data.json"),
+    ];
+    probes.iter().any(|p| re.is_match(p))
 }
 
 // ---------------------------------------------------------------- checking one file
@@ -490,10 +537,30 @@ fn classify(p: &Path, head: &[u8]) -> FileClass {
     FileClass::Other
 }
 
-fn in_hidden_folder(p: &Path) -> bool {
-    p.parent()
-        .map(|par| par.components().any(|c| c.as_os_str().to_string_lossy().starts_with('.') && c.as_os_str() != "." && c.as_os_str() != ".."))
-        .unwrap_or(false)
+/// Dot-folders where developer tools and package managers install programs on purpose
+/// (`~/.cargo/bin`, a project's `.venv/bin`, …). A program there is not hidden in the
+/// malware sense, so the "hidden folder" check skips them.
+const TOOL_DOT_FOLDERS: &[&str] = &[
+    ".venv", ".cargo", ".rustup", ".nvm", ".bun", ".npm", ".npm-global", ".pnpm", ".yarn", ".deno", ".volta", ".asdf", ".pyenv",
+    ".rbenv", ".jenv", ".sdkman", ".gem", ".conda", ".pixi", ".rye", ".nix-profile", ".ghcup", ".opam", ".dotnet", ".gradle", ".m2",
+    ".docker", ".orbstack", ".colima", ".lima", ".rd", ".ollama", ".lmstudio", ".vscode", ".cursor", ".claude", ".codex", ".config",
+];
+
+/// True when a folder above `p` is hidden (its name starts with a dot), other than the tool
+/// folders above. `~/.local` counts as a tool folder only for its standard subfolders
+/// (bin, share, lib, state, opt): malware has used `~/.local/<name>` directly.
+pub(crate) fn in_hidden_folder(p: &Path) -> bool {
+    let Some(par) = p.parent() else { return false };
+    let names: Vec<String> = par.components().map(|c| c.as_os_str().to_string_lossy().to_string()).collect();
+    names.iter().enumerate().any(|(i, n)| {
+        if !n.starts_with('.') || n == "." || n == ".." {
+            return false;
+        }
+        if n == ".local" {
+            return !names.get(i + 1).is_some_and(|next| matches!(next.as_str(), "bin" | "share" | "lib" | "state" | "opt"));
+        }
+        !TOOL_DOT_FOLDERS.contains(&n.as_str())
+    })
 }
 
 fn persistence_area(p: &Path) -> bool {
@@ -858,7 +925,7 @@ pub fn list_extensions(rules: &RuleSet) -> Vec<Extension> {
                 let all_sites = perms.iter().any(|p| p == "<all_urls>" || p.starts_with("*://*/") || p.starts_with("http://*/") || p.starts_with("https://*/"));
                 let strong = perms.iter().any(|p| matches!(p.as_str(), "webRequest" | "webRequestBlocking" | "proxy" | "nativeMessaging" | "debugger" | "cookies" | "management"));
                 let risk = if all_sites && strong { 2 } else if all_sites || strong { 1 } else { 0 };
-                let blocked = rules.ext_ids.get(&id).cloned();
+                let blocked = rules.ext_ids.get(&id).map(|(n, _)| n.clone());
                 out.push(Extension { browser: format!("{} · {}", bname, file_name(&prof)), id, name, path: ext, permissions: perms, risk, blocked });
             }
         }
@@ -917,6 +984,12 @@ pub struct QItem {
     pub kind: ThreatKind,
     pub when: u64,
     pub size: u64,
+    /// The file's permission bits before quarantine (the execute bit is removed there).
+    #[serde(default)]
+    pub mode: Option<u32>,
+    /// It was a launch agent/daemon that launchd had to stop.
+    #[serde(default)]
+    pub launch_item: bool,
 }
 
 pub fn quarantine_dir() -> PathBuf {
@@ -954,9 +1027,17 @@ pub fn quarantine(t: &Threat, list: &mut Vec<QItem>) -> Result<(), String> {
     if !t.path.exists() {
         return Err(t!("檔案已不存在").into());
     }
-    if t.engine == Engine::LaunchAgent {
+    let launch_item = t.engine == Engine::LaunchAgent || is_launch_plist(&t.path);
+    if launch_item {
         let _ = std::process::Command::new("launchctl").arg("unload").arg(&t.path).output();
     }
+    #[cfg(unix)]
+    let mode = {
+        use std::os::unix::fs::PermissionsExt;
+        fs::symlink_metadata(&t.path).ok().filter(|m| m.is_file()).map(|m| m.permissions().mode() & 0o7777)
+    };
+    #[cfg(not(unix))]
+    let mode = None;
     let id = util::now_secs() * 1000 + list.len() as u64 % 1000 + (std::process::id() as u64 % 7);
     let id = if list.iter().any(|q| q.id == id) { id + 1 } else { id };
     let dir = quarantine_dir().join(id.to_string());
@@ -970,23 +1051,69 @@ pub fn quarantine(t: &Threat, list: &mut Vec<QItem>) -> Result<(), String> {
             let _ = fs::set_permissions(&stored, fs::Permissions::from_mode(0o600));
         }
     }
-    list.push(QItem { id, original: t.path.clone(), stored, name: t.name.clone(), kind: t.kind, when: util::now_secs(), size: t.size });
+    list.push(QItem { id, original: t.path.clone(), stored, name: t.name.clone(), kind: t.kind, when: util::now_secs(), size: t.size, mode, launch_item });
     save_quarantine(list);
     Ok(())
 }
 
-pub fn restore(q: &QItem) -> Result<(), String> {
-    if q.original.exists() {
+fn is_launch_plist(p: &Path) -> bool {
+    p.parent().map(is_launch_dir).unwrap_or(false) && p.extension().is_some_and(|e| e == "plist")
+}
+
+/// What a restore did besides moving the file back.
+#[derive(Debug, Default)]
+pub struct Restored {
+    /// The launch item was loaded into launchd again (it runs without logging out).
+    pub reloaded: bool,
+    /// Loading it failed or needs an administrator (system launch daemons).
+    pub reload_error: Option<String>,
+}
+
+/// Move a quarantined item back with its original permissions. A launch agent is loaded into
+/// launchd again. The caller adds the path to the safe list, or real-time protection would
+/// quarantine it again a few seconds later.
+pub fn restore(q: &QItem) -> Result<Restored, String> {
+    if fs::symlink_metadata(&q.original).is_ok() {
         return Err(t!("原位置已有同名檔案").into());
+    }
+    if fs::symlink_metadata(&q.stored).is_err() {
+        return Err(t!("找不到隔離檔案").into());
     }
     if let Some(par) = q.original.parent() {
         let _ = fs::create_dir_all(par);
     }
     move_path(&q.stored, &q.original)?;
+    #[cfg(unix)]
+    if let Some(mode) = q.mode {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&q.original, fs::Permissions::from_mode(mode));
+    }
     if let Some(d) = q.stored.parent() {
         let _ = fs::remove_dir_all(d);
     }
-    Ok(())
+    let mut r = Restored::default();
+    if q.launch_item || is_launch_plist(&q.original) {
+        let user_agent = q.original.starts_with(util::home().join("Library/LaunchAgents"));
+        if user_agent {
+            let out = std::process::Command::new("launchctl").arg("load").arg(&q.original).output();
+            match out {
+                Ok(o) if o.status.success() && o.stderr.is_empty() => r.reloaded = true,
+                Ok(o) => {
+                    let e = String::from_utf8_lossy(&o.stderr).trim().to_string();
+                    // "already loaded" / "service already bootstrapped" means it is running.
+                    if e.to_lowercase().contains("already") {
+                        r.reloaded = true;
+                    } else {
+                        r.reload_error = Some(e);
+                    }
+                }
+                Err(e) => r.reload_error = Some(e.to_string()),
+            }
+        } else {
+            r.reload_error = Some(t!("系統啟動項目需要管理員權限，重新開機後才會執行").into());
+        }
+    }
+    Ok(r)
 }
 
 pub fn delete_quarantined(q: &QItem) -> Result<(), String> {
@@ -1070,7 +1197,8 @@ impl Monitor {
         self.running.load(Ordering::Relaxed)
     }
 
-    pub fn start(&self, rules: Arc<RuleSet>, safe: Arc<Mutex<Vec<PathBuf>>>, quarantine_list: Arc<Mutex<Vec<QItem>>>) {
+    /// `rules` is shared with the app and the background updater: each round uses the newest set.
+    pub fn start(&self, rules: Arc<Mutex<Arc<RuleSet>>>, safe: Arc<Mutex<Vec<PathBuf>>>, quarantine_list: Arc<Mutex<Vec<QItem>>>) {
         if self.running.swap(true, Ordering::Relaxed) {
             return;
         }
@@ -1092,6 +1220,7 @@ impl Monitor {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
                 let now = snapshot(&folders);
+                let rules = rules.lock().unwrap().clone();
                 let checker = Checker::new(&rules, &opts);
                 for (p, (size, mt)) in &now {
                     let changed = prev.get(p).map(|(s, m)| s != size || m != mt).unwrap_or(true);

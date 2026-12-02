@@ -269,9 +269,13 @@ pub struct MacApp {
     rules: Arc<RuleSet>,
     /// Full rule set (with Apple XProtect) being compiled in the background.
     rules_job: Option<Job<RuleSet>>,
-    /// MalwareBazaar download in the background.
-    mb_job: Option<Job<Result<usize, String>>>,
+    /// The rule set shared with real-time protection and the background updater; `rules`
+    /// follows it (see `poll`).
+    rules_slot: Arc<Mutex<Arc<RuleSet>>>,
+    /// Keeps the rules current from the internet and Apple's XProtect updates.
+    updater: crate::autoupdate::Updater,
     mb_key_input: String,
+    /// A message about the key itself (saved, cleared); download results come from `updater`.
     mb_status: Option<String>,
     mb_has_key: bool,
     opts: ScanOptions,
@@ -374,23 +378,18 @@ impl MacApp {
         // Start fast without Apple's rules; the full set is compiled in the background.
         let rules = Arc::new(RuleSet::load_basic());
         let mb_has_key = crate::sources::mb_key().is_some();
-        let mb_job: Option<Job<Result<usize, String>>> = if mb_has_key && crate::sources::mb_due() && !shooting {
-            Some(Job::spawn(|_| match crate::sources::mb_key() {
-                Some(k) => crate::sources::update_malwarebazaar(&k),
-                None => Err(t!("沒有金鑰").into()),
-            }))
-        } else {
-            None
-        };
+        let rules_slot = Arc::new(Mutex::new(rules.clone()));
         let settings: ScanOptions = std::fs::read_to_string(util::data_dir().join("settings.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
         let monitor = av::Monitor::new();
         let safe = Arc::new(Mutex::new(av::load_safe_list()));
         let quarantine = Arc::new(Mutex::new(av::load_quarantine()));
         let monitor_on = std::fs::read_to_string(util::data_dir().join("monitor.txt")).map(|s| s.trim() != "off").unwrap_or(true);
         if monitor_on && !shooting {
-            monitor.start(rules.clone(), safe.clone(), quarantine.clone());
+            monitor.start(rules_slot.clone(), safe.clone(), quarantine.clone());
         }
         let prefs = crate::prefs::Prefs::load();
+        // Screenshot runs stay offline.
+        let updater = crate::autoupdate::start(rules_slot.clone(), prefs.auto_update_rules && !shooting);
         crate::i18n::set(prefs.effective_lang());
         let ver_due = util::now_secs().saturating_sub(prefs.last_update_check) >= crate::update::CHECK_EVERY_SECS;
         let ver_job = if prefs.check_updates && ver_due && !shooting { Some(Job::spawn(|_| crate::update::fetch_latest())) } else { None };
@@ -414,7 +413,8 @@ impl MacApp {
             shooting,
             rules,
             rules_job: Some(Job::spawn(|_| RuleSet::load())),
-            mb_job,
+            rules_slot,
+            updater,
             mb_key_input: String::new(),
             mb_status: None,
             mb_has_key,
@@ -563,25 +563,15 @@ impl MacApp {
 
     fn poll(&mut self, ctx: &egui::Context) {
         if let Some(v) = self.rules_job.as_ref().and_then(|j| j.take()) {
-            self.rules = Arc::new(v);
             self.rules_job = None;
-            self.exts = None;
-            if self.monitor.is_running() {
-                self.monitor.stop();
-                self.monitor.start(self.rules.clone(), self.safe.clone(), self.quarantine.clone());
-            }
+            // Real-time protection reads the slot, so it switches over on its next round.
+            *self.rules_slot.lock().unwrap() = Arc::new(v);
         }
-        if let Some(r) = self.mb_job.as_ref().and_then(|j| j.take()) {
-            self.mb_job = None;
-            self.mb_status = Some(match r {
-                Ok(n) => {
-                    if self.rules_job.is_none() {
-                        self.rules_job = Some(Job::spawn(|_| RuleSet::load()));
-                    }
-                    format!("✓ {}", tf!("已從 MalwareBazaar 下載 {} 筆 Mac 惡意軟體指紋", n))
-                }
-                Err(e) => e,
-            });
+        // New rules from here or from the background updater.
+        let current = self.rules_slot.lock().unwrap().clone();
+        if !Arc::ptr_eq(&current, &self.rules) {
+            self.rules = current;
+            self.exts = None;
         }
         if let Some(h) = &self.scan {
             let done = h.progress.lock().unwrap().done;

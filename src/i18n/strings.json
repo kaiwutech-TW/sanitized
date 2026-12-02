@@ -719,6 +719,11 @@
   "ja": "送信（TX）",
   "zh-Hans": "上传 (TX)"
  },
+ "上次套用新規則：{}": {
+  "en": "New rules last applied: {}",
+  "ja": "新しいルールの最終適用：{}",
+  "zh-Hans": "上次应用新规则：{}"
+ },
  "上次工作階段的分頁": {
   "en": "Tabs from last session",
   "ja": "前回のセッションのタブ",
@@ -748,6 +753,11 @@
   "en": "Script that downloads and runs code",
   "ja": "ダウンロードしてそのまま実行するスクリプト",
   "zh-Hans": "下载后直接运行的脚本"
+ },
+ "下載線上規則失敗（HTTP {}）": {
+  "en": "Downloading the online rules failed (HTTP {})",
+  "ja": "オンラインルールのダウンロードに失敗しました（HTTP {}）",
+  "zh-Hans": "下载在线规则失败（HTTP {}）"
  },
  "下載記錄": {
   "en": "Download history",
@@ -1319,6 +1329,11 @@
   "ja": "GitHub で新しいバージョンを確認してダウンロード",
   "zh-Hans": "在 GitHub 查看并下载新版本"
  },
+ "在 GitHub 查看線上規則": {
+  "en": "View the online rules on GitHub",
+  "ja": "GitHub でオンラインルールを見る",
+  "zh-Hans": "在 GitHub 查看在线规则"
+ },
  "在「下載項目」放一個無害的標準測試檔 (EICAR)，用來確認掃描有效": {
   "en": "Puts a harmless standard test file (EICAR) in Downloads to confirm scanning works",
   "ja": "「ダウンロード」に無害な標準テストファイル（EICAR）を置き、スキャンが機能しているか確認します",
@@ -1333,6 +1348,11 @@
   "en": "In current versions of macOS, the system manages these permissions. Click Check to open the matching Privacy & Security pane, where you can revoke access.",
   "ja": "現在の macOS では、これらのアクセス権はシステムが一括管理しています。「確認」をクリックすると「プライバシーとセキュリティ」の該当ページが開き、そこでアクセス権を取り消せます。",
   "zh-Hans": "在当前的 macOS 中，这些权限由系统统一管理。点击“检查”会打开对应的“隐私与安全性”设置页，你可以在那里撤销权限。"
+ },
+ "在背景自動更新病毒碼（視窗關閉、只剩選單列圖示時也會更新）": {
+  "en": "Update malware signatures automatically in the background (also while only the menu bar icon is open)",
+  "ja": "マルウェア定義をバックグラウンドで自動更新（ウインドウを閉じてメニューバーのアイコンだけのときも更新）",
+  "zh-Hans": "在后台自动更新病毒库（窗口关闭、只剩菜单栏图标时也会更新）"
  },
  "垃圾清理": {
   "en": "Junk Cleanup",
@@ -1439,6 +1459,11 @@
   "ja": "安全に削除",
   "zh-Hans": "安全移除"
  },
+ "安全設計：會誤中一般檔案（例如應用程式、文件、常見的啟動項目）的位置規則會被拒絕，避免清單出錯時誤隔離。": {
+  "en": "Safeguard: location rules that would also match ordinary files (apps, documents, typical launch items) are refused, so a mistake in the list can't quarantine them.",
+  "ja": "安全設計：一般的なファイル（アプリ、書類、よくある起動項目など）にも一致する場所ルールは拒否され、リストに誤りがあっても誤って隔離されません。",
+  "zh-Hans": "安全设计：会误中普通文件（例如应用程序、文档、常见启动项）的位置规则会被拒绝，避免列表出错时误隔离。"
+ },
  "安全防護": {
   "en": "Protection",
   "ja": "セキュリティ保護",
@@ -1464,10 +1489,10 @@
   "ja": "アプリを完全にアンインストールし、アップデートを確認し、残りファイルを消去します。",
   "zh-Hans": "彻底卸载、检查更新，并清除应用程序残留文件。"
  },
- "家族名稱本身不直接當作規則，因為有些是常見單字（例如 Dummy、Snake），會造成誤判。這份清單由人工整理，需要隨新版本手動更新。": {
-  "en": "Family names themselves aren't used as rules, because some are common words (like Dummy or Snake) and would cause false positives. This list is curated by hand and must be updated manually with new versions.",
-  "ja": "ファミリー名そのものはルールとして使いません。一般的な単語（Dummy、Snake など）もあり、誤検出の原因になるためです。この一覧は手作業でまとめており、新しいバージョンに合わせて手動で更新する必要があります。",
-  "zh-Hans": "家族名称本身不直接用作规则，因为有些是常见单词（例如 Dummy、Snake），会造成误报。这份清单由人工整理，需要随新版本手动更新。"
+ "家族名稱本身不直接當作規則，因為有些是常見單字（例如 Dummy、Snake），會造成誤判。這份清單由人工整理，隨新版本更新；新發現的位置會先加進「線上規則」。": {
+  "en": "Family names themselves aren't used as rules, because some are common words (like Dummy or Snake) and would cause false positives. This list is curated by hand and updated with new versions; newly found locations go into the online rules first.",
+  "ja": "ファミリー名そのものはルールとして使いません。一般的な単語（Dummy、Snake など）もあり、誤検出の原因になるためです。この一覧は手作業でまとめ、新しいバージョンで更新します。新たに見つかった場所は先に「オンラインルール」に追加されます。",
+  "zh-Hans": "家族名称本身不直接用作规则，因为有些是常见单词（例如 Dummy、Snake），会造成误报。这份清单由人工整理，随新版本更新；新发现的位置会先加入“在线规则”。"
  },
  "容器": {
   "en": "Container",
@@ -1543,6 +1568,11 @@
   "en": "Large cloud files downloaded to this Mac. “Remove download” deletes only the local copy; the file stays in the cloud.",
   "ja": "この Mac にダウンロードされた大きなクラウドファイルです。「ダウンロードを削除」はローカルのコピーだけを削除し、クラウド上のファイルは残ります。",
   "zh-Hans": "已下载到这台 Mac 的大型云端文件。“移除下载”只删除本地副本，云端上的文件会保留。"
+ },
+ "已下載新的線上規則": {
+  "en": "Downloaded new online rules",
+  "ja": "新しいオンラインルールをダウンロードしました",
+  "zh-Hans": "已下载新的在线规则"
  },
  "已使用": {
   "en": "Used",
@@ -1743,6 +1773,16 @@
   "en": "Restored {}",
   "ja": "{} を復元しました",
   "zh-Hans": "已还原 {}"
+ },
+ "已還原 {}，並加入安全清單": {
+  "en": "Restored {} and added it to the allow list",
+  "ja": "{} を復元し、許可リストに追加しました",
+  "zh-Hans": "已还原 {}，并加入白名单"
+ },
+ "已開啟": {
+  "en": "On",
+  "ja": "オン",
+  "zh-Hans": "已开启"
  },
  "已關閉": {
   "en": "Off",
@@ -2374,6 +2414,11 @@
   "ja": "未評価",
   "zh-Hans": "未评级"
  },
+ "本專案在 GitHub 上維護的病毒碼清單（格式與自訂病毒碼相同）。新發現的威脅加進清單後，所有使用者會在幾小時內自動收到，不必等新版本。不需要金鑰，也不會傳送任何關於這台 Mac 的資料。": {
+  "en": "A signature list this project keeps on GitHub (same format as custom signatures). When a newly found threat is added, every user gets it within a few hours, without waiting for a new version. No key is needed, and nothing about this Mac is sent.",
+  "ja": "このプロジェクトが GitHub で管理している定義リストです（カスタム定義と同じ形式）。新たに見つかった脅威が追加されると、新しいバージョンを待たずに数時間以内にすべてのユーザーに届きます。キーは不要で、この Mac に関する情報は送信されません。",
+  "zh-Hans": "本项目在 GitHub 上维护的病毒库列表（格式与自定义病毒库相同）。新发现的威胁加入列表后，所有用户会在几小时内自动收到，无需等待新版本。不需要密钥，也不会发送任何关于这台 Mac 的数据。"
+ },
  "本機 AI 工具下載的模型與快取。刪除本機模型可能影響您的專案。": {
   "en": "Models and caches downloaded by local AI tools. Deleting local models may affect your projects.",
   "ja": "ローカルの AI ツールがダウンロードしたモデルとキャッシュです。ローカルモデルを削除すると、プロジェクトに影響する場合があります。",
@@ -2499,11 +2544,6 @@
   "ja": "{} のディスクマップを作成中…",
   "zh-Hans": "正在建立 {} 的存储空间地图…"
  },
- "正在從 MalwareBazaar 下載…": {
-  "en": "Downloading from MalwareBazaar…",
-  "ja": "MalwareBazaar からダウンロード中…",
-  "zh-Hans": "正在从 MalwareBazaar 下载…"
- },
  "正在整理雜亂檔案…": {
   "en": "Sorting through clutter…",
   "ja": "不要ファイルを整理中…",
@@ -2614,6 +2654,11 @@
   "ja": "アプリのアップデートを確認中…",
   "zh-Hans": "正在检查应用程序更新…"
  },
+ "正在檢查病毒碼更新…": {
+  "en": "Checking for signature updates…",
+  "ja": "定義のアップデートを確認しています…",
+  "zh-Hans": "正在检查病毒库更新…"
+ },
  "正在檢查背景項目…": {
   "en": "Checking background items…",
   "ja": "バックグラウンド項目をチェック中…",
@@ -2673,6 +2718,11 @@
   "en": "Normal",
   "ja": "正常",
   "zh-Hans": "正常"
+ },
+ "每 6 小時下載一次線上規則；有 MalwareBazaar 金鑰時每天更新一次指紋；macOS 更新 XProtect 後 10 分鐘內自動套用，不必重新開啟本程式。": {
+  "en": "Online rules are downloaded every 6 hours; with a MalwareBazaar key, fingerprints are updated once a day; when macOS updates XProtect, the new rules are used within 10 minutes, without reopening the app.",
+  "ja": "オンラインルールは 6 時間ごとにダウンロードされます。MalwareBazaar のキーがあれば指紋を 1 日 1 回更新します。macOS が XProtect を更新すると、アプリを開き直さなくても 10 分以内に適用されます。",
+  "zh-Hans": "每 6 小时下载一次在线规则；有 MalwareBazaar 密钥时每天更新一次指纹；macOS 更新 XProtect 后 10 分钟内自动应用，无需重新打开本程序。"
  },
  "每 {} 秒檢查一次 · 目前已檢查 {} 個變動的檔案": {
   "en": "Checks every {} s · {} changed files checked so far",
@@ -2758,11 +2808,6 @@
   "en": "No devices connected",
   "ja": "接続中のデバイスはありません",
   "zh-Hans": "没有连接设备"
- },
- "沒有金鑰": {
-  "en": "No key",
-  "ja": "キーがありません",
-  "zh-Hans": "没有密钥"
  },
  "沒有需要處理的項目": {
   "en": "Nothing needs attention",
@@ -2893,6 +2938,11 @@
   "en": "No threats",
   "ja": "脅威なし",
   "zh-Hans": "无威胁"
+ },
+ "無法下載線上規則：{}": {
+  "en": "Couldn't download the online rules: {}",
+  "ja": "オンラインルールをダウンロードできませんでした：{}",
+  "zh-Hans": "无法下载在线规则：{}"
  },
  "無法儲存金鑰：{}": {
   "en": "Couldn't save the key: {}",
@@ -3049,6 +3099,11 @@
   "ja": "現在 {} → 最新 {}",
   "zh-Hans": "当前 {} → 最新 {}"
  },
+ "目前有 {} 條規則 · 上次下載 {} · 內容更新於 {}": {
+  "en": "{} rules · last downloaded {} · content updated {}",
+  "ja": "{} 件のルール · 最終ダウンロード {} · 内容の更新 {}",
+  "zh-Hans": "目前有 {} 条规则 · 上次下载 {} · 内容更新于 {}"
+ },
  "目前有 {} 筆指紋 · 更新於 {}": {
   "en": "{} fingerprints · Updated {}",
   "ja": "フィンガープリント {} 件 · 更新日 {}",
@@ -3204,6 +3259,11 @@
   "ja": "今すぐ確認",
   "zh-Hans": "立即检查"
  },
+ "立即檢查全部": {
+  "en": "Check all now",
+  "ja": "今すぐすべて確認",
+  "zh-Hans": "立即检查全部"
+ },
  "立即深度清理": {
   "en": "Deep clean now",
   "ja": "今すぐディープクリーン",
@@ -3238,6 +3298,11 @@
   "en": "Thin Time Machine snapshots",
   "ja": "Time Machine のスナップショットを整理",
   "zh-Hans": "精简“时间机器”快照"
+ },
+ "系統啟動項目需要管理員權限，重新開機後才會執行": {
+  "en": "System launch items need administrator rights; it will run after a restart",
+  "ja": "システムの起動項目には管理者権限が必要です。再起動後に実行されます",
+  "zh-Hans": "系统启动项需要管理员权限，重启后才会运行"
  },
  "系統垃圾": {
   "en": "System junk",
@@ -3279,6 +3344,26 @@
   "ja": "ネットワーク",
   "zh-Hans": "网络"
  },
+ "線上規則": {
+  "en": "Online rules",
+  "ja": "オンラインルール",
+  "zh-Hans": "在线规则"
+ },
+ "線上規則已是最新": {
+  "en": "Online rules are up to date",
+  "ja": "オンラインルールは最新です",
+  "zh-Hans": "在线规则已是最新"
+ },
+ "線上規則檔案太大，已略過": {
+  "en": "The online rules file is too large and was skipped",
+  "ja": "オンラインルールのファイルが大きすぎるため、スキップしました",
+  "zh-Hans": "在线规则文件过大，已跳过"
+ },
+ "線上規則還沒有發布": {
+  "en": "The online rules haven't been published yet",
+  "ja": "オンラインルールはまだ公開されていません",
+  "zh-Hans": "在线规则尚未发布"
+ },
  "編譯產生的衍生資料、舊的裝置支援檔與模擬器快取。": {
   "en": "Derived data from builds, old device support files and simulator caches.",
   "ja": "ビルドで生成された派生データ、古いデバイスサポートファイル、シミュレータのキャッシュです。",
@@ -3298,6 +3383,11 @@
   "en": "Autofill values",
   "ja": "自動入力の値",
   "zh-Hans": "自动填充的值"
+ },
+ "自動更新": {
+  "en": "Automatic updates",
+  "ja": "自動アップデート",
+  "zh-Hans": "自动更新"
  },
  "自訂掃描": {
   "en": "Custom scan",
@@ -3583,6 +3673,11 @@
   "en": "Restore",
   "ja": "復元",
   "zh-Hans": "还原"
+ },
+ "還原的項目會自動加入安全清單，之後的掃描與即時防護不會再隔離它；啟動項目會重新載入。": {
+  "en": "Restored items are added to the allow list, so later scans and real-time protection won't quarantine them again. Launch items are loaded again.",
+  "ja": "復元した項目は許可リストに追加され、今後のスキャンやリアルタイム保護で再び隔離されることはありません。起動項目は再読み込みされます。",
+  "zh-Hans": "还原的项目会自动加入白名单，之后的扫描与实时防护不会再隔离它；启动项会重新载入。"
  },
  "還有 {} 個項目…": {
   "en": "{} more items…",
@@ -3903,5 +3998,15 @@
   "en": "; ",
   "ja": "；",
   "zh-Hans": "；"
+ },
+ "；啟動項目已重新載入": {
+  "en": "; the launch item was loaded again",
+  "ja": "。起動項目を再読み込みしました",
+  "zh-Hans": "；启动项已重新载入"
+ },
+ "；啟動項目未能重新載入：{}": {
+  "en": "; the launch item couldn't be loaded again: {}",
+  "ja": "。起動項目を再読み込みできませんでした：{}",
+  "zh-Hans": "；启动项未能重新载入：{}"
  }
 }

@@ -26,7 +26,8 @@ Sanitized has no account, tracking or analytics. It connects to the internet onl
 
 - check github.com once a day for a newer Sanitized version (turn it off in Settings; it never downloads or installs anything by itself),
 - look up known vulnerabilities on [OSV.dev](https://osv.dev) when you run a vulnerability check (package names and versions only),
-- download MalwareBazaar fingerprints, only if you enter your own abuse.ch key,
+- download this project's online malware rules (`data/online-rules.txt`, a plain public file) every 6 hours (turn automatic rule updates off on the Sources page),
+- download MalwareBazaar fingerprints once a day, only if you enter your own abuse.ch key,
 - read other apps' own update feeds when you check them for updates.
 
 ## Install
@@ -41,6 +42,7 @@ Sanitized has no account, tracking or analytics. It connects to the internet onl
 ```sh
 cargo run --release          # run directly
 scripts/build-dmg.sh         # build dist/Sanitized.app and dist/Sanitized-<version>-<arch>.dmg
+scripts/update-objective-see.py  # refresh the Objective-See family list (run before a release)
 ```
 
 `build-dmg.sh` signs with the first "Developer ID Application" identity in your keychain and notarizes when a

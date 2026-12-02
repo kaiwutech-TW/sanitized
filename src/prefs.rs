@@ -15,11 +15,13 @@ pub struct Prefs {
     pub last_update_check: u64,
     /// Newest version seen on GitHub, without the "v".
     pub latest_version: Option<String>,
+    /// Download new antivirus rules automatically (online rules, MalwareBazaar, XProtect).
+    pub auto_update_rules: bool,
 }
 
 impl Default for Prefs {
     fn default() -> Self {
-        Prefs { lang: None, check_updates: true, last_update_check: 0, latest_version: None }
+        Prefs { lang: None, check_updates: true, last_update_check: 0, latest_version: None, auto_update_rules: true }
     }
 }
 

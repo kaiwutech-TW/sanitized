@@ -380,3 +380,74 @@ fn update_check_live() {
     eprintln!("latest release: {v}");
     assert!(v.contains('.'));
 }
+
+#[test]
+fn tool_dot_folders_are_not_hidden_malware_spots() {
+    use std::path::Path;
+    // Real launch agents that were wrongly quarantined: programs under ~/.local/share and a .venv.
+    assert!(!av::in_hidden_folder(Path::new("/Users/me/.local/share/orca-ax/orca-ax")));
+    assert!(!av::in_hidden_folder(Path::new("/Users/me/.local/share/haoyue-schedule/haoyue-window.sh")));
+    assert!(!av::in_hidden_folder(Path::new("/Users/me/orca/projects/K-Dock/orca-bridge/.venv/bin/orca-bridge")));
+    assert!(!av::in_hidden_folder(Path::new("/Users/me/.cargo/bin/cargo")));
+    // Malware-style hiding places still count.
+    assert!(av::in_hidden_folder(Path::new("/Users/me/.mshelper/mshelper")));
+    assert!(av::in_hidden_folder(Path::new("/Users/me/.local/softwareupdate")));
+    assert!(av::in_hidden_folder(Path::new("/Users/Shared/.local/kextd")));
+    assert!(av::in_hidden_folder(Path::new("/Users/me/Library/Application Support/.helper/run")));
+}
+
+#[test]
+fn launch_agent_running_tool_from_local_share_not_flagged() {
+    let rules = RuleSet::load_basic();
+    let d = tmp("agent-local").join("LaunchAgents");
+    std::fs::create_dir_all(&d).unwrap();
+    let p = d.join("net.example.bot.plist");
+    std::fs::write(&p, r#"<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>Label</key><string>net.example.bot</string>
+<key>ProgramArguments</key><array><string>/Users/me/.local/share/bot/bot.sh</string></array></dict></plist>"#).unwrap();
+    let opts = ScanOptions::default();
+    let size = std::fs::metadata(&p).unwrap().len();
+    assert!(Checker::new(&rules, &opts).check_launch_item(&p, size).is_none());
+}
+
+#[test]
+fn online_rules_refuse_broad_paths() {
+    let mut rules = RuleSet::load_basic();
+    let text = "# comment\npath .* Everything\npath (?i)/Applications/ Apps\npath /Library/\\.evilhelper/ EvilHelper\next abcdefghijklmnopabcdefghijklmnop BadExt\n";
+    let n = rules.add_rule_lines(text, crate::sources::Source::Online);
+    assert_eq!(n, 2, "only the narrow path rule and the extension are kept");
+    assert!(rules.names.iter().any(|r| r.name == "EvilHelper"));
+    assert!(!rules.names.iter().any(|r| r.name == "Everything" || r.name == "Apps"));
+    // The person's own signatures.txt is trusted as written.
+    assert_eq!(rules.add_rule_lines("path .* Mine\n", crate::sources::Source::User), 1);
+}
+
+#[test]
+fn restore_puts_back_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = tmp("restore");
+    let original = d.join("tools/run.sh");
+    let stored_dir = d.join("q/123");
+    std::fs::create_dir_all(&stored_dir).unwrap();
+    let stored = stored_dir.join("run.sh");
+    std::fs::write(&stored, "#!/bin/sh\necho hi\n").unwrap();
+    std::fs::set_permissions(&stored, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let q = av::QItem { id: 123, original: original.clone(), stored, name: "x".into(), kind: ThreatKind::Suspicious, when: 0, size: 18, mode: Some(0o755), launch_item: false };
+    let r = av::restore(&q).expect("restored");
+    assert!(!r.reloaded && r.reload_error.is_none());
+    assert_eq!(std::fs::metadata(&original).unwrap().permissions().mode() & 0o777, 0o755);
+    assert!(!stored_dir.exists());
+    // A second restore fails cleanly: the file is back in place.
+    assert!(av::restore(&q).is_err());
+}
+
+#[test]
+fn online_rules_can_credit_objective_see() {
+    use crate::sources::Source;
+    let mut rules = RuleSet::load_basic();
+    let text = "path@objective-see /Library/\\.newfam/ NewFam\npath@objective-see .* TooBroad\npath@unknown-source /x/ Unknown\n";
+    assert_eq!(rules.add_rule_lines(text, Source::Online), 1, "broad and unknown-tag lines are dropped");
+    let r = rules.names.iter().find(|r| r.name == "NewFam").expect("rule added");
+    assert_eq!(r.source, Source::ObjectiveSee);
+    assert!(r.re.is_match("/Library/.newfam/agent"));
+}

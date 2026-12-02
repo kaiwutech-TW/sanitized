@@ -9,7 +9,6 @@ use crate::util::{self, collapse, fmt_bytes};
 use crate::vuln::{self, Finding, Severity};
 use egui::{Align, Color32, FontId, Layout, Pos2, Rect, RichText};
 use std::path::PathBuf;
-use std::sync::Arc;
 
 impl MacApp {
     pub(super) fn page_protection(&mut self, ui: &mut egui::Ui) {
@@ -226,7 +225,7 @@ impl MacApp {
                 self.monitor.stop();
                 let _ = std::fs::write(util::data_dir().join("monitor.txt"), "off");
             } else {
-                self.monitor.start(self.rules.clone(), self.safe.clone(), self.quarantine.clone());
+                self.monitor.start(self.rules_slot.clone(), self.safe.clone(), self.quarantine.clone());
                 let _ = std::fs::write(util::data_dir().join("monitor.txt"), "on");
             }
         }
@@ -253,6 +252,7 @@ impl MacApp {
 
     fn prot_quarantine(&mut self, ui: &mut egui::Ui) {
         self.header(ui, t!("隔離區"), t!("隔離的檔案無法執行，可以還原或永久刪除"));
+        ui.label(RichText::new(t!("還原的項目會自動加入安全清單，之後的掃描與即時防護不會再隔離它；啟動項目會重新載入。")).size(12.0).color(FAINT));
         let items: Vec<QItem> = self.quarantine.lock().unwrap().clone();
         if items.is_empty() {
             ui.add_space(40.0);
@@ -298,8 +298,24 @@ impl MacApp {
             if let Some(id) = restore {
                 if let Some(i) = ql.iter().position(|q| q.id == id) {
                     match av::restore(&ql[i]) {
-                        Ok(()) => {
-                            msg = Some(tf!("已還原 {}", collapse(&ql[i].original)));
+                        Ok(r) => {
+                            // Restoring says "this is not a threat": keep scans and real-time
+                            // protection from quarantining it again.
+                            let original = ql[i].original.clone();
+                            {
+                                let mut safe = self.safe.lock().unwrap();
+                                if !safe.contains(&original) {
+                                    safe.push(original.clone());
+                                    av::save_safe_list(&safe);
+                                }
+                            }
+                            let mut m = tf!("已還原 {}，並加入安全清單", collapse(&original));
+                            if r.reloaded {
+                                m.push_str(t!("；啟動項目已重新載入"));
+                            } else if let Some(e) = r.reload_error {
+                                m.push_str(&tf!("；啟動項目未能重新載入：{}", e));
+                            }
+                            msg = Some(m);
                             ql.remove(i);
                         }
                         Err(e) => msg = Some(tf!("無法還原：{}", e)),
@@ -565,7 +581,7 @@ impl MacApp {
         if changed {
             self.save_settings();
         }
-        if reload {
+        if reload && self.rules_job.is_none() {
             self.rules_job = Some(Job::spawn(|_| RuleSet::load()));
             self.say(ui.ctx(), t!("正在重新載入所有病毒碼來源…"));
         }

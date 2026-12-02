@@ -3,6 +3,8 @@
 //! - MalwareBazaar (abuse.ch): public SHA-256 hashes of Mac malware samples (free key needed).
 //! - Objective-See: the public Mac malware collection; family names plus known install
 //!   locations from published analyses.
+//! - Online rules: a signatures.txt-format list kept in this project's GitHub repository,
+//!   so new rules reach every copy within hours, without a new release.
 //! - Built-in rules and the person's own signatures.txt.
 
 use crate::util;
@@ -18,6 +20,7 @@ pub enum Source {
     MalwareBazaar,
     ObjectiveSee,
     User,
+    Online,
 }
 
 impl Source {
@@ -28,13 +31,25 @@ impl Source {
             Source::MalwareBazaar => t!("MalwareBazaar（abuse.ch）"),
             Source::ObjectiveSee => "Objective-See",
             Source::User => t!("自訂病毒碼"),
+            Source::Online => t!("線上規則"),
         }
     }
+    /// The source named after '@' in a rule line (`path@objective-see …`). Only outside
+    /// sources whose findings a rule may credit; Apple's XProtect rules come from macOS only.
+    pub fn from_tag(tag: &str) -> Option<Source> {
+        match tag.to_ascii_lowercase().as_str() {
+            "objective-see" | "objectivesee" => Some(Source::ObjectiveSee),
+            "malwarebazaar" | "abuse.ch" => Some(Source::MalwareBazaar),
+            _ => None,
+        }
+    }
+
     pub fn url(self) -> &'static str {
         match self {
             Source::XProtect => "https://support.apple.com/guide/security/protecting-against-malware-sec469d47bd8/web",
             Source::MalwareBazaar => "https://bazaar.abuse.ch/",
             Source::ObjectiveSee => "https://github.com/Objective-see/Malware",
+            Source::Online => FEED_PAGE,
             _ => "",
         }
     }
@@ -230,6 +245,71 @@ pub fn update_malwarebazaar(key: &str) -> Result<usize, String> {
 
 pub fn mb_due() -> bool {
     util::now_secs().saturating_sub(mb_meta().updated) > MB_REFRESH_SECS
+}
+
+// ---------------------------------------------------------------- online rules
+
+/// The list itself, read as plain text (raw.githubusercontent.com has no API rate limit).
+pub const FEED_URL: &str = "https://raw.githubusercontent.com/kaiwutech-TW/sanitized/main/data/online-rules.txt";
+/// The same file on GitHub, for people who want to read it.
+pub const FEED_PAGE: &str = "https://github.com/kaiwutech-TW/sanitized/blob/main/data/online-rules.txt";
+/// How often the list is downloaded again.
+pub const FEED_REFRESH_SECS: u64 = 6 * 3600;
+/// A list bigger than this is refused.
+const FEED_MAX_BYTES: usize = 2_000_000;
+
+pub fn feed_file() -> PathBuf {
+    util::data_dir().join("online_rules.txt")
+}
+
+#[derive(Serialize, Deserialize, Default, Clone)]
+pub struct FeedMeta {
+    /// Last successful download.
+    pub checked: u64,
+    /// When the downloaded list last differed from the one before.
+    pub changed: u64,
+}
+
+pub fn feed_meta() -> FeedMeta {
+    std::fs::read_to_string(util::data_dir().join("online_rules.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+}
+
+pub fn feed_due() -> bool {
+    util::now_secs().saturating_sub(feed_meta().checked) > FEED_REFRESH_SECS
+}
+
+/// Download the online rules. Returns true when the list changed (the rules need reloading).
+/// Nothing about this Mac is sent: it is a plain download of a public file.
+pub fn update_feed() -> Result<bool, String> {
+    let out = std::process::Command::new("curl")
+        .args(["-sS", "-L", "--max-time", "30", "-w", "\n%{http_code}", FEED_URL])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(tf!("無法下載線上規則：{}", String::from_utf8_lossy(&out.stderr).trim()));
+    }
+    let body = String::from_utf8_lossy(&out.stdout).to_string();
+    let (text, code) = body.rsplit_once('\n').unwrap_or(("", body.as_str()));
+    match code.trim() {
+        "200" => {}
+        "404" => return Err(t!("線上規則還沒有發布").into()),
+        c => return Err(tf!("下載線上規則失敗（HTTP {}）", c)),
+    }
+    if text.len() > FEED_MAX_BYTES {
+        return Err(t!("線上規則檔案太大，已略過").into());
+    }
+    let old = std::fs::read_to_string(feed_file()).unwrap_or_default();
+    let changed = old != text;
+    if changed {
+        std::fs::write(feed_file(), text).map_err(|e| e.to_string())?;
+    }
+    let mut meta = feed_meta();
+    meta.checked = util::now_secs();
+    if changed {
+        meta.changed = meta.checked;
+    }
+    let _ = std::fs::write(util::data_dir().join("online_rules.json"), serde_json::to_string(&meta).unwrap_or_default());
+    Ok(changed)
 }
 
 // ---------------------------------------------------------------- Objective-See

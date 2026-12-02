@@ -1,0 +1,19 @@
+# Sanitized online rules
+#
+# Every copy of Sanitized downloads this file every 6 hours (Settings: Protection >
+# Rule sources > Automatic updates), so a rule added here reaches everyone without a
+# new release. Same format as the local signatures.txt, one rule per line:
+#
+#   <sha256> <size-in-bytes> <name>      exact file fingerprint
+#   path <regex> <name>                  install location (matched against the full path)
+#   ext <extension-id> <name>            known-bad Chromium browser extension
+#
+# To credit the research a rule comes from, add @<source> to the first word; results then
+# show that source instead of "Online rules":
+#
+#   path@objective-see <regex> <name>    from an Objective-See analysis
+#   <sha256>@malwarebazaar <size> <name> a MalwareBazaar sample
+#
+# Path rules that would also match ordinary files (an app in /Applications, a document,
+# a typical launch agent plist) are ignored by the app, so a typo cannot quarantine a Mac.
+# Only add rules taken from a published analysis, and name the source in a comment.
