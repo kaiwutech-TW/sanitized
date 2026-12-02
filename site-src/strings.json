@@ -164,11 +164,6 @@
   "ja": "不審なファイルは隔離領域に移され、復元も可能",
   "zh-Hans": "可疑文件先移到隔离区，可以还原"
  },
- "病毒碼來源頁面：Apple XProtect、MalwareBazaar、Objective-See": {
-  "en": "The signature sources page: Apple XProtect, MalwareBazaar, Objective-See",
-  "ja": "定義ソースのページ：Apple XProtect、MalwareBazaar、Objective-See",
-  "zh-Hans": "病毒库来源页面：Apple XProtect、MalwareBazaar、Objective-See"
- },
  "空間地圖": {
   "en": "Disk Map",
   "ja": "ディスクマップ",
@@ -533,5 +528,15 @@
   "en": "A malware rule list this project keeps public on GitHub. Newly found threats reach every Mac within hours, without waiting for a new version.",
   "ja": "このプロジェクトが GitHub で公開管理しているマルウェア定義リスト。新たに見つかった脅威は、新しいバージョンを待たずに数時間以内にすべての Mac に届きます。",
   "zh-Hans": "本项目在 GitHub 公开维护的病毒库列表。新发现的威胁无需等待新版本，几小时内就会送到每一台 Mac。"
+ },
+ "病毒碼來源頁面：自動更新、線上規則、Apple XProtect、MalwareBazaar": {
+  "en": "The signature sources page: automatic updates, online rules, Apple XProtect, MalwareBazaar",
+  "ja": "定義ソースのページ：自動アップデート、オンラインルール、Apple XProtect、MalwareBazaar",
+  "zh-Hans": "病毒库来源页面：自动更新、在线规则、Apple XProtect、MalwareBazaar"
+ },
+ "病毒碼在背景自動更新，不必重新開啟": {
+  "en": "Malware signatures update in the background, no restart needed",
+  "ja": "マルウェア定義はバックグラウンドで自動更新、再起動は不要",
+  "zh-Hans": "病毒库在后台自动更新，无需重新打开"
  }
 }
