@@ -40,52 +40,77 @@ impl MacApp {
     }
 
     fn update_card(&mut self, ui: &mut egui::Ui) {
+        let mut install: Option<String> = None;
         card(ui, |ui| {
             ui.label(RichText::new(t!("新版本")).size(16.0).strong());
             ui.label(RichText::new(tf!("目前版本：v{}", update::current_version())).monospace().size(12.5).color(SUBTLE));
             ui.add_space(8.0);
             let mut on = self.prefs.check_updates;
-            if ui.checkbox(&mut on, t!("每天自動檢查一次新版本")).changed() {
+            if ui.checkbox(&mut on, t!("自動檢查新版本（程式啟動時，之後每 6 小時一次）")).changed() {
                 self.prefs.check_updates = on;
                 self.prefs.save();
-                let due = util::now_secs().saturating_sub(self.prefs.last_update_check) >= update::CHECK_EVERY_SECS;
-                if on && due && self.ver_job.is_none() {
-                    self.ver_job = Some(Job::spawn(|_| update::fetch_latest()));
-                }
             }
-            ui.label(RichText::new(t!("只會向 GitHub 查詢最新的版本號，不會傳送任何關於這台 Mac 或你的資料，也不會自動下載或安裝。")).size(12.0).color(FAINT));
+            ui.label(RichText::new(t!("檢查時只會向 GitHub 查詢最新的版本號，不會傳送任何關於這台 Mac 或你的資料。只有在你按「立即更新」時才會下載，並且確認是本專案簽署、經 Apple 公證的版本才會安裝。")).size(12.0).color(FAINT));
             ui.add_space(8.0);
+            if let Some(j) = &self.install_job {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(RichText::new(crate::i18n::tr(&j.status())).color(SUBTLE));
+                });
+                ui.label(RichText::new(t!("完成後 Sanitized 會自動重新開啟。")).size(11.5).color(FAINT));
+                return;
+            }
             ui.horizontal(|ui| {
                 let busy = self.ver_job.is_some();
                 if ui.add_enabled(!busy, egui::Button::new(t!("立即檢查"))).clicked() {
                     self.ver_msg = None;
+                    self.install_err = None;
                     self.ver_job = Some(Job::spawn(|_| update::fetch_latest()));
                 }
                 if busy {
                     ui.spinner();
                     ui.label(RichText::new(t!("正在檢查…")).color(SUBTLE));
                 } else {
-                    match &self.ver_msg {
-                        Some(Ok(v)) if update::is_newer(v) => {
+                    let latest = match &self.ver_msg {
+                        Some(Ok(v)) => Some(v.clone()),
+                        Some(Err(_)) => None,
+                        None => self.prefs.latest_version.clone(),
+                    };
+                    match (&self.ver_msg, latest) {
+                        (_, Some(v)) if update::is_newer(&v) => {
                             ui.label(RichText::new(tf!("有新版本 v{}。", v)).color(GOOD));
-                            if ui.button(t!("前往下載")).clicked() {
+                            let b = egui::Button::new(RichText::new(t!("立即更新")).color(egui::Color32::WHITE)).fill(theme::PRIMARY_BTN);
+                            if ui.add(b).clicked() {
+                                install = Some(v.clone());
+                            }
+                            if ui.button(t!("查看更新內容")).clicked() {
                                 util::open_url(update::RELEASES_PAGE);
                             }
                         }
-                        Some(Ok(_)) => {
-                            ui.label(RichText::new(t!("已是最新版本。")).color(GOOD));
-                        }
-                        Some(Err(e)) => {
+                        (Some(Err(e)), _) => {
                             ui.label(RichText::new(tf!("無法檢查新版本：{}", e)).color(WARN));
                         }
-                        None => {}
+                        (Some(Ok(_)), _) => {
+                            ui.label(RichText::new(t!("已是最新版本。")).color(GOOD));
+                        }
+                        _ => {}
                     }
                 }
             });
+            if let Some(e) = &self.install_err {
+                ui.label(RichText::new(tf!("更新失敗：{}", e)).color(WARN));
+                if ui.button(t!("改用手動下載")).clicked() {
+                    util::open_url(update::RELEASES_PAGE);
+                }
+            }
             if self.prefs.last_update_check > 0 {
                 ui.add_space(4.0);
                 ui.label(RichText::new(tf!("上次檢查：{}", util::date(self.prefs.last_update_check))).size(11.5).color(FAINT));
             }
         });
+        if let Some(v) = install {
+            self.install_err = None;
+            self.install_job = Some(Job::spawn(move |st| update::install(&v, st)));
+        }
     }
 }

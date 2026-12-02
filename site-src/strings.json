@@ -384,11 +384,6 @@
   "ja": "データはあなたの Mac の中に",
   "zh-Hans": "数据留在你的 Mac 上"
  },
- "沒有帳號、沒有追蹤、沒有分析。只有每天檢查一次 Sanitized 新版本（可在設定關閉）、執行漏洞檢查、填入 abuse.ch 金鑰或檢查其他 app 的更新時才會連網。": {
-  "en": "No account, no tracking, no analytics. It only goes online to check for a new version of Sanitized once a day (you can turn this off in Settings), to run a vulnerability check, when you enter an abuse.ch key, or to check other apps for updates.",
-  "ja": "アカウント不要、トラッキングなし、分析なし。ネットワークに接続するのは、1 日 1 回の Sanitized のアップデート確認（設定でオフにできます）、脆弱性チェックの実行、abuse.ch のキーを入力したとき、ほかのアプリのアップデートを確認するときだけです。",
-  "zh-Hans": "没有账户、没有追踪、没有分析。只有每天检查一次 Sanitized 新版本（可在设置中关闭）、运行漏洞检查、填入 abuse.ch 密钥或检查其他应用的更新时才会联网。"
- },
  "原始碼公開，經 Apple 公證": {
   "en": "Open source, notarized by Apple",
   "ja": "ソースコード公開、Apple 公証済み",
@@ -518,5 +513,25 @@
   "en": "Report an issue",
   "ja": "問題を報告",
   "zh-Hans": "报告问题"
+ },
+ "沒有帳號、沒有追蹤、沒有分析。只有檢查與安裝 Sanitized 新版本（按「立即更新」才會下載）、下載病毒碼、執行漏洞檢查或檢查其他 app 的更新時才會連網，都不會傳送關於你的資料。": {
+  "en": "No account, no tracking, no analytics. It only goes online to check for and install new versions of Sanitized (nothing is downloaded until you click Update now), to download malware rules, to run a vulnerability check, or to check other apps for updates, and it never sends data about you.",
+  "ja": "アカウント不要、トラッキングなし、分析なし。ネットワークに接続するのは、Sanitized の新しいバージョンの確認とインストール（「今すぐ更新」をクリックするまでダウンロードしません）、マルウェア定義のダウンロード、脆弱性チェックの実行、ほかのアプリのアップデート確認のときだけで、あなたに関するデータは送信しません。",
+  "zh-Hans": "没有账户、没有追踪、没有分析。只有检查与安装 Sanitized 新版本（点“立即更新”才会下载）、下载病毒库、运行漏洞检查或检查其他应用的更新时才会联网，都不会发送关于你的数据。"
+ },
+ "內建 · 每 6 小時更新": {
+  "en": "Built in · Updated every 6 hours",
+  "ja": "内蔵 · 6 時間ごとにアップデート",
+  "zh-Hans": "内置 · 每 6 小时更新"
+ },
+ "線上規則": {
+  "en": "Online rules",
+  "ja": "オンラインルール",
+  "zh-Hans": "在线规则"
+ },
+ "本專案在 GitHub 公開維護的病毒碼清單。新發現的威脅不必等新版本，幾小時內就會送到每一台 Mac。": {
+  "en": "A malware rule list this project keeps public on GitHub. Newly found threats reach every Mac within hours, without waiting for a new version.",
+  "ja": "このプロジェクトが GitHub で公開管理しているマルウェア定義リスト。新たに見つかった脅威は、新しいバージョンを待たずに数時間以内にすべての Mac に届きます。",
+  "zh-Hans": "本项目在 GitHub 公开维护的病毒库列表。新发现的威胁无需等待新版本，几小时内就会送到每一台 Mac。"
  }
 }

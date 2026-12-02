@@ -329,6 +329,11 @@
   "ja": "SafeFinder ブラウザハイジャッカー",
   "zh-Hans": "SafeFinder 浏览器劫持"
  },
+ "Sanitized v{} 已推出，到「設定」按「立即更新」即可安裝。": {
+  "en": "Sanitized v{} is out. Open Settings and click Update now to install it.",
+  "ja": "Sanitized v{} が公開されました。「設定」で「今すぐ更新」をクリックするとインストールできます。",
+  "zh-Hans": "Sanitized v{} 已推出，到“设置”点“立即更新”即可安装。"
+ },
  "SearchBaron 瀏覽器綁架": {
   "en": "SearchBaron browser hijacker",
   "ja": "SearchBaron ブラウザハイジャッカー",
@@ -749,6 +754,11 @@
   "ja": "受信（RX）",
   "zh-Hans": "下载 (RX)"
  },
+ "下載失敗：{}": {
+  "en": "Download failed: {}",
+  "ja": "ダウンロードに失敗しました：{}",
+  "zh-Hans": "下载失败：{}"
+ },
  "下載後直接執行的腳本": {
   "en": "Script that downloads and runs code",
   "ja": "ダウンロードしてそのまま実行するスクリプト",
@@ -1089,6 +1099,11 @@
   "ja": "どのコンテナにも使われていないイメージを削除",
   "zh-Hans": "删除没有容器使用的镜像"
  },
+ "到「設定」更新": {
+  "en": "Update in Settings",
+  "ja": "「設定」でアップデート",
+  "zh-Hans": "到“设置”更新"
+ },
  "刷新 DNS 快取": {
   "en": "Flush DNS cache",
   "ja": "DNS キャッシュをクリア",
@@ -1229,15 +1244,15 @@
   "ja": "OSV.dev に照会するのはパッケージ名とバージョンのみで、プロジェクトのコードは送信しません。",
   "zh-Hans": "只向 OSV.dev 查询软件包名称和版本，不发送项目代码。"
  },
- "只會向 GitHub 查詢最新的版本號，不會傳送任何關於這台 Mac 或你的資料，也不會自動下載或安裝。": {
-  "en": "Only asks GitHub for the latest version number. Nothing about this Mac or you is sent, and nothing is downloaded or installed automatically.",
-  "ja": "GitHub に最新のバージョン番号を問い合わせるだけです。この Mac やあなたに関する情報は送信されず、自動でダウンロードやインストールもしません。",
-  "zh-Hans": "只会向 GitHub 查询最新的版本号，不会发送任何关于这台 Mac 或你的数据，也不会自动下载或安装。"
- },
  "只會把套件名稱與版本（不含程式碼）送到 OSV.dev 查詢。": {
   "en": "Only package names and versions (no code) are sent to OSV.dev.",
   "ja": "OSV.dev に送信されるのはパッケージ名とバージョンのみです（コードは含みません）。",
   "zh-Hans": "只会把软件包名称和版本（不含代码）发送到 OSV.dev 查询。"
+ },
+ "只有安裝好的 Sanitized.app 才能自動更新": {
+  "en": "Only an installed Sanitized.app can update itself",
+  "ja": "自動アップデートできるのはインストール済みの Sanitized.app だけです",
+  "zh-Hans": "只有安装好的 Sanitized.app 才能自动更新"
  },
  "只處理這台 Mac 上的同步資料夾": {
   "en": "Only handles sync folders on this Mac",
@@ -1323,11 +1338,6 @@
   "en": "Severity and fixed versions",
   "ja": "深刻度と修正版",
   "zh-Hans": "严重程度与修复版本"
- },
- "在 GitHub 查看並下載新版本": {
-  "en": "See and download the new version on GitHub",
-  "ja": "GitHub で新しいバージョンを確認してダウンロード",
-  "zh-Hans": "在 GitHub 查看并下载新版本"
  },
  "在 GitHub 查看線上規則": {
   "en": "View the online rules on GitHub",
@@ -1473,6 +1483,11 @@
   "en": "Done",
   "ja": "完了",
   "zh-Hans": "完成"
+ },
+ "完成後 Sanitized 會自動重新開啟。": {
+  "en": "Sanitized will reopen by itself when it's done.",
+  "ja": "完了すると Sanitized は自動的に再度開きます。",
+  "zh-Hans": "完成后 Sanitized 会自动重新打开。"
  },
  "完成移除！": {
   "en": "Removal complete!",
@@ -2194,6 +2209,11 @@
   "ja": "収録されている {} のファミリー名",
   "zh-Hans": "收录的 {} 个家族名称"
  },
+ "改用手動下載": {
+  "en": "Download manually instead",
+  "ja": "手動でダウンロード",
+  "zh-Hans": "改用手动下载"
+ },
  "效能": {
   "en": "Performance",
   "ja": "パフォーマンス",
@@ -2263,6 +2283,11 @@
   "en": "Updating…",
   "ja": "更新中…",
   "zh-Hans": "更新中…"
+ },
+ "更新失敗：{}": {
+  "en": "Update failed: {}",
+  "ja": "アップデートに失敗しました：{}",
+  "zh-Hans": "更新失败：{}"
  },
  "更新程式": {
   "en": "Updater",
@@ -2349,6 +2374,11 @@
   "ja": "{} 個のアプリがオンラインのアップデート情報を提供しています。「確認」を押すと公式のアップデート元に最新バージョンを問い合わせます。",
   "zh-Hans": "有 {} 个应用程序提供在线更新信息，按“检查”向其官方更新源查询最新版本。"
  },
+ "有新版本": {
+  "en": "New version available",
+  "ja": "新しいバージョンがあります",
+  "zh-Hans": "有新版本"
+ },
  "有新版本 v{}。": {
   "en": "Version v{} is available.",
   "ja": "新しいバージョン v{} があります。",
@@ -2414,6 +2444,11 @@
   "ja": "未評価",
   "zh-Hans": "未评级"
  },
+ "未通過 Apple 公證檢查：{}": {
+  "en": "Didn't pass Apple's notarization check: {}",
+  "ja": "Apple の公証チェックに合格しませんでした：{}",
+  "zh-Hans": "未通过 Apple 公证检查：{}"
+ },
  "本專案在 GitHub 上維護的病毒碼清單（格式與自訂病毒碼相同）。新發現的威脅加進清單後，所有使用者會在幾小時內自動收到，不必等新版本。不需要金鑰，也不會傳送任何關於這台 Mac 的資料。": {
   "en": "A signature list this project keeps on GitHub (same format as custom signatures). When a newly found threat is added, every user gets it within a few hours, without waiting for a new version. No key is needed, and nothing about this Mac is sent.",
   "ja": "このプロジェクトが GitHub で管理している定義リストです（カスタム定義と同じ形式）。新たに見つかった脅威が追加されると、新しいバージョンを待たずに数時間以内にすべてのユーザーに届きます。キーは不要で、この Mac に関する情報は送信されません。",
@@ -2443,6 +2478,11 @@
   "en": "Show Mac Status",
   "ja": "Mac の状態を表示",
   "zh-Hans": "查看 Mac 状态"
+ },
+ "查看更新內容": {
+  "en": "What's new",
+  "ja": "新機能を見る",
+  "zh-Hans": "查看更新内容"
  },
  "根據公開的 CVE 資料，這些套件版本目前沒有已知的安全漏洞。": {
   "en": "According to public CVE data, these package versions have no known vulnerabilities.",
@@ -2499,6 +2539,11 @@
   "ja": "壊れたバックグラウンド項目とメンテナンスをチェック",
   "zh-Hans": "检查损坏的后台项目与维护任务"
  },
+ "檢查時只會向 GitHub 查詢最新的版本號，不會傳送任何關於這台 Mac 或你的資料。只有在你按「立即更新」時才會下載，並且確認是本專案簽署、經 Apple 公證的版本才會安裝。": {
+  "en": "Checking only asks GitHub for the latest version number and sends nothing about this Mac or you. Nothing is downloaded until you click Update now, and a download is installed only if it is signed by this project and notarized by Apple.",
+  "ja": "確認では GitHub に最新のバージョン番号を問い合わせるだけで、この Mac やあなたに関する情報は送信しません。「今すぐ更新」をクリックしたときだけダウンロードし、このプロジェクトが署名し Apple の公証を受けたバージョンであることを確認してからインストールします。",
+  "zh-Hans": "检查时只会向 GitHub 查询最新的版本号，不会发送任何关于这台 Mac 或你的数据。只有在你点“立即更新”时才会下载，并且确认是本项目签名、经 Apple 公证的版本才会安装。"
+ },
  "檢查系統中最容易被攻擊的區域，找出眼前的威脅。適合日常檢查或時間不多時使用。": {
   "en": "Checks the areas of the system most open to attack to find immediate threats. Good for everyday checks or when you’re short on time.",
   "ja": "システムの中で最も攻撃されやすい場所を調べ、差し迫った脅威を見つけます。日常のチェックや時間がないときに適しています。",
@@ -2508,6 +2553,11 @@
   "en": "Welcome to Sanitized",
   "ja": "Sanitized へようこそ",
   "zh-Hans": "欢迎使用 Sanitized"
+ },
+ "正在下載 v{}…": {
+  "en": "Downloading v{}…",
+  "ja": "v{} をダウンロードしています…",
+  "zh-Hans": "正在下载 v{}…"
  },
  "正在估算時間…": {
   "en": "Estimating time…",
@@ -2528,6 +2578,11 @@
   "en": "Running, please wait (one category at a time; stops at the first failure)…",
   "ja": "実行中です。しばらくお待ちください（1 種類ずつ処理し、失敗するとすぐに停止します）…",
   "zh-Hans": "正在运行，请稍候（一次只处理一类，失败会立即停止）…"
+ },
+ "正在安裝…": {
+  "en": "Installing…",
+  "ja": "インストールしています…",
+  "zh-Hans": "正在安装…"
  },
  "正在完成安全檢查…": {
   "en": "Finishing security check…",
@@ -2659,6 +2714,11 @@
   "ja": "定義のアップデートを確認しています…",
   "zh-Hans": "正在检查病毒库更新…"
  },
+ "正在檢查簽章與 Apple 公證…": {
+  "en": "Checking the signature and Apple notarization…",
+  "ja": "署名と Apple の公証を確認しています…",
+  "zh-Hans": "正在检查签名与 Apple 公证…"
+ },
  "正在檢查背景項目…": {
   "en": "Checking background items…",
   "ja": "バックグラウンド項目をチェック中…",
@@ -2729,11 +2789,6 @@
   "ja": "{} 秒ごとに確認 · これまでに変更された {} 個のファイルを確認",
   "zh-Hans": "每 {} 秒检查一次 · 目前已检查 {} 个变动的文件"
  },
- "每天自動檢查一次新版本": {
-  "en": "Check for a new version once a day",
-  "ja": "新しいバージョンを毎日1回自動で確認",
-  "zh-Hans": "每天自动检查一次新版本"
- },
  "每週為您推薦的一組維護任務": {
   "en": "A set of maintenance tasks recommended weekly",
   "ja": "毎週おすすめのメンテナンス",
@@ -2803,6 +2858,11 @@
   "en": "No volumes",
   "ja": "ボリュームなし",
   "zh-Hans": "未挂载卷"
+ },
+ "沒有權限寫入 {}，請改用手動下載": {
+  "en": "No permission to write to {}; please download manually",
+  "ja": "{} に書き込む権限がありません。手動でダウンロードしてください",
+  "zh-Hans": "没有权限写入 {}，请改用手动下载"
  },
  "沒有連接裝置": {
   "en": "No devices connected",
@@ -2964,6 +3024,11 @@
   "ja": "フォルダを隔離領域に移動できません（別のディスクにあります）",
   "zh-Hans": "无法将文件夹移到隔离区（位于其他磁盘）"
  },
+ "無法替換應用程式：{}": {
+  "en": "Couldn't replace the app: {}",
+  "ja": "アプリを置き換えられませんでした：{}",
+  "zh-Hans": "无法替换应用程序：{}"
+ },
  "無法檢查新版本：{}": {
   "en": "Couldn't check for a new version: {}",
   "ja": "新しいバージョンを確認できませんでした：{}",
@@ -2978,6 +3043,11 @@
   "en": "Couldn't quit {}: {}",
   "ja": "{} を終了できません：{}",
   "zh-Hans": "无法退出 {}：{}"
+ },
+ "無法複製新版本：{}": {
+  "en": "Couldn't copy the new version: {}",
+  "ja": "新しいバージョンをコピーできませんでした：{}",
+  "zh-Hans": "无法复制新版本：{}"
  },
  "無法讀取的偏好設定檔": {
   "en": "Unreadable preferences file",
@@ -2999,6 +3069,11 @@
   "ja": "復元できませんでした：{}",
   "zh-Hans": "无法还原：{}"
  },
+ "無法開啟下載的磁碟映像檔：{}": {
+  "en": "Couldn't open the downloaded disk image: {}",
+  "ja": "ダウンロードしたディスクイメージを開けませんでした：{}",
+  "zh-Hans": "无法打开下载的磁盘映像：{}"
+ },
  "無法隔離 {}：{}": {
   "en": "Could not quarantine {}: {}",
   "ja": "{} を隔離できませんでした：{}",
@@ -3018,6 +3093,11 @@
   "en": "Version {} · {} rules loaded · Rule file updated {}",
   "ja": "バージョン {} · {} 件のルールを読み込み済み · ルールファイル更新日 {}",
   "zh-Hans": "版本 {} · 已加载 {} 条规则 · 规则文件更新于 {}"
+ },
+ "版本不符：下載到的是 {}": {
+  "en": "Version mismatch: the download is {}",
+  "ja": "バージョンが一致しません：ダウンロードしたのは {} です",
+  "zh-Hans": "版本不符：下载到的是 {}"
  },
  "特徵碼比對": {
   "en": "Pattern match",
@@ -3294,6 +3374,16 @@
   "ja": "初回の読み込みには数秒かかります",
   "zh-Hans": "首次读取需要几秒钟"
  },
+ "簽章無效：{}": {
+  "en": "Invalid signature: {}",
+  "ja": "署名が無効です：{}",
+  "zh-Hans": "签名无效：{}"
+ },
+ "簽署者不符（{}）": {
+  "en": "Signed by someone else ({})",
+  "ja": "署名者が一致しません（{}）",
+  "zh-Hans": "签名者不符（{}）"
+ },
  "精簡「時間機器」快照": {
   "en": "Thin Time Machine snapshots",
   "ja": "Time Machine のスナップショットを整理",
@@ -3388,6 +3478,11 @@
   "en": "Automatic updates",
   "ja": "自動アップデート",
   "zh-Hans": "自动更新"
+ },
+ "自動檢查新版本（程式啟動時，之後每 6 小時一次）": {
+  "en": "Check for new versions automatically (at launch, then every 6 hours)",
+  "ja": "新しいバージョンを自動で確認（起動時と、その後 6 時間ごと）",
+  "zh-Hans": "自动检查新版本（启动时，之后每 6 小时一次）"
  },
  "自訂掃描": {
   "en": "Custom scan",
@@ -3518,6 +3613,11 @@
   "en": "Select the items to remove first",
   "ja": "先に削除する項目を選択してください",
   "zh-Hans": "请先勾选要移除的项目"
+ },
+ "請先把 Sanitized 拖到「應用程式」資料夾再更新": {
+  "en": "Drag Sanitized into the Applications folder first, then update",
+  "ja": "先に Sanitized を「アプリケーション」フォルダにドラッグしてからアップデートしてください",
+  "zh-Hans": "请先把 Sanitized 拖到“应用程序”文件夹再更新"
  },
  "請先貼上金鑰": {
   "en": "Paste a key first",

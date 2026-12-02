@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 pub struct Prefs {
     /// Interface language; `None` follows the Mac's language.
     pub lang: Option<Lang>,
-    /// Check GitHub once a day for a newer version.
+    /// Check GitHub for a newer version (at launch, then every few hours).
     pub check_updates: bool,
     /// When the last check finished (seconds since 1970).
     pub last_update_check: u64,
@@ -17,11 +17,13 @@ pub struct Prefs {
     pub latest_version: Option<String>,
     /// Download new antivirus rules automatically (online rules, MalwareBazaar, XProtect).
     pub auto_update_rules: bool,
+    /// The newest version a notification was already shown for (one notification per version).
+    pub notified_version: Option<String>,
 }
 
 impl Default for Prefs {
     fn default() -> Self {
-        Prefs { lang: None, check_updates: true, last_update_check: 0, latest_version: None, auto_update_rules: true }
+        Prefs { lang: None, check_updates: true, last_update_check: 0, latest_version: None, auto_update_rules: true, notified_version: None }
     }
 }
 

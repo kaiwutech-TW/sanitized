@@ -451,3 +451,31 @@ fn online_rules_can_credit_objective_see() {
     assert_eq!(r.source, Source::ObjectiveSee);
     assert!(r.re.is_match("/Library/.newfam/agent"));
 }
+
+/// Needs the network: downloads the real v0.1.4 release, checks it and swaps it in for a
+/// dummy app in a temporary folder. Run with `cargo test install_swaps -- --ignored`.
+#[test]
+#[ignore]
+fn install_swaps_in_verified_release() {
+    let d = tmp("install");
+    let apps = d.join("Applications");
+    let bundle = apps.join("Sanitized.app");
+    std::fs::create_dir_all(bundle.join("Contents")).unwrap();
+    std::fs::write(bundle.join("Contents/old-marker"), "old").unwrap();
+    let work = d.join("work");
+    std::fs::create_dir_all(&work).unwrap();
+    let status = std::sync::Mutex::new(String::new());
+    crate::update::install_in("0.1.4", &status, &bundle, &apps, &work).expect("installed");
+    assert!(!bundle.join("Contents/old-marker").exists(), "old app replaced");
+    crate::update::verify_app(&bundle, "0.1.4").expect("installed app verifies");
+    assert!(!apps.join(".Sanitized-update.app").exists() && !apps.join(".Sanitized-previous.app").exists());
+    assert_eq!(std::fs::read_dir(&apps).unwrap().count(), 1, "only the new app is left");
+    // The dummy old app went to the Trash under a visible name; remove it again.
+    let trashed = crate::util::home().join(".Trash").join(format!("Sanitized v{}.app", crate::update::current_version()));
+    if trashed.join("Contents/old-marker").exists() {
+        let _ = std::fs::remove_dir_all(&trashed);
+    }
+    // Wrong version and an unsigned app are refused.
+    assert!(crate::update::verify_app(&bundle, "9.9.9").is_err());
+    assert!(crate::update::verify_app(&d.join("work"), "0.1.4").is_err());
+}

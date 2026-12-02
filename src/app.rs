@@ -371,6 +371,12 @@ pub struct MacApp {
     ver_job: Option<Job<Result<String, String>>>,
     /// Result of the last check (newest version, or the error), shown in Settings.
     ver_msg: Option<Result<String, String>>,
+    /// Downloading and installing a new version ("update now"); gives the installed bundle.
+    install_job: Option<Job<Result<PathBuf, String>>>,
+    /// Last install error, shown in Settings.
+    install_err: Option<String>,
+    /// After a failed check, the next automatic one waits until this time (egui seconds).
+    ver_retry_at: f64,
 }
 
 impl MacApp {
@@ -391,8 +397,6 @@ impl MacApp {
         // Screenshot runs stay offline.
         let updater = crate::autoupdate::start(rules_slot.clone(), prefs.auto_update_rules && !shooting);
         crate::i18n::set(prefs.effective_lang());
-        let ver_due = util::now_secs().saturating_sub(prefs.last_update_check) >= crate::update::CHECK_EVERY_SECS;
-        let ver_job = if prefs.check_updates && ver_due && !shooting { Some(Job::spawn(|_| crate::update::fetch_latest())) } else { None };
         let default_proj = ["Projects", "Developer", "Documents/GitHub", "code", "src"].iter().map(|p| util::home().join(p)).find(|p| p.exists()).unwrap_or_else(util::home);
         // Developer switch for checking one page: MCG_PAGE=status|performance.
         let start = match std::env::var("MCG_PAGE").unwrap_or_default().as_str() {
@@ -488,8 +492,11 @@ impl MacApp {
             tray: if shooting { None } else { tray::Tray::new() },
             tray_updated: -10.0,
             prefs,
-            ver_job,
+            ver_job: None,
             ver_msg: None,
+            install_job: None,
+            install_err: None,
+            ver_retry_at: 0.0,
         }
     }
 
@@ -528,7 +535,7 @@ impl MacApp {
         self.handle_drops(ctx);
         #[cfg(target_os = "macos")]
         self.tray_tick(ctx);
-        let busy = self.scan.is_some() || self.junk_job.is_some() || self.smart_job.is_some() || self.vuln.is_some() || self.apps_job.is_some() || self.clutter_job.is_some() || self.lens_scan.is_some() || self.docker_job.is_some() || self.docker_run.is_some() || self.task_job.is_some() || self.update_job.is_some() || self.cloud_job.is_some() || self.privacy_job.is_some() || self.smart_scan.is_some();
+        let busy = self.scan.is_some() || self.junk_job.is_some() || self.smart_job.is_some() || self.vuln.is_some() || self.apps_job.is_some() || self.clutter_job.is_some() || self.lens_scan.is_some() || self.docker_job.is_some() || self.docker_run.is_some() || self.task_job.is_some() || self.update_job.is_some() || self.cloud_job.is_some() || self.privacy_job.is_some() || self.smart_scan.is_some() || self.install_job.is_some();
         if busy || self.shooting {
             ctx.request_repaint();
         } else {
@@ -671,16 +678,43 @@ impl MacApp {
                 self.smart_scan = None;
             }
         }
+        // New-version check: at launch and every few hours while the app stays open.
+        if self.ver_job.is_none() && self.install_job.is_none() && self.prefs.check_updates && !self.shooting {
+            let due = util::now_secs().saturating_sub(self.prefs.last_update_check) >= crate::update::CHECK_EVERY_SECS;
+            let retry_ok = ctx.input(|i| i.time) >= self.ver_retry_at;
+            if due && retry_ok {
+                self.ver_job = Some(Job::spawn(|_| crate::update::fetch_latest()));
+            }
+        }
         if let Some(r) = self.ver_job.as_ref().and_then(|j| j.take()) {
             self.ver_job = None;
             match r {
                 Ok(v) => {
                     self.prefs.last_update_check = util::now_secs();
                     self.prefs.latest_version = Some(v.clone());
+                    // One notification per new version, also when only the menu-bar item is open.
+                    if crate::update::is_newer(&v) && self.prefs.notified_version.as_deref() != Some(v.as_str()) {
+                        self.prefs.notified_version = Some(v.clone());
+                        av::notify(t!("有新版本"), &tf!("Sanitized v{} 已推出，到「設定」按「立即更新」即可安裝。", v));
+                    }
                     self.prefs.save();
                     self.ver_msg = Some(Ok(v));
                 }
-                Err(e) => self.ver_msg = Some(Err(e)),
+                Err(e) => {
+                    // Offline: try again in an hour instead of every frame.
+                    self.ver_retry_at = ctx.input(|i| i.time) + 3600.0;
+                    self.ver_msg = Some(Err(e));
+                }
+            }
+        }
+        if let Some(r) = self.install_job.as_ref().and_then(|j| j.take()) {
+            self.install_job = None;
+            match r {
+                Ok(bundle) => {
+                    crate::update::relaunch(&bundle);
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                Err(e) => self.install_err = Some(e),
             }
         }
         if let Some((_, until)) = &self.toast {
@@ -755,8 +789,8 @@ impl MacApp {
                 if let Some(v) = newer {
                     let txt = tf!("新版本 v{} →", v);
                     let resp = ui.add(egui::Button::new(RichText::new(txt).monospace().size(11.5).color(GOOD)).fill(alpha(GOOD, 22)).stroke(egui::Stroke::new(1.0_f32, alpha(GOOD, 120))).rounding(5.0));
-                    if resp.on_hover_text(t!("在 GitHub 查看並下載新版本")).clicked() {
-                        util::open_url(crate::update::RELEASES_PAGE);
+                    if resp.on_hover_text(t!("到「設定」更新")).clicked() {
+                        self.page = Page::Settings;
                     }
                     ui.add_space(8.0);
                 }

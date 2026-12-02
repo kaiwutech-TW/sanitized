@@ -210,7 +210,7 @@ section.block { padding: 110px 0; border-top: 1px solid var(--line-soft); }
 .principle p { margin: 0; color: var(--muted); font-size: 15.5px; }
 
 /* sources */
-.sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sources { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .source { padding: 28px; border-radius: var(--radius); border: 1px solid var(--line-soft); background: var(--surface); }
 .source h4 { margin: 0 0 4px; font-size: 19px; }
 .source .kind { font-family: var(--mono); font-size: 12px; color: var(--green); letter-spacing: .06em; }
@@ -300,7 +300,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
           <span>源代码</span>
         </a>
       </div>
-      <div class="meta"><span>v0.1.3</span><span>Apple Silicon</span><span>macOS 11 及以上</span><span>Apple 公证</span><span>繁中 · 简中 · English · 日本語</span></div>
+      <div class="meta"><span>v0.1.4</span><span>Apple Silicon</span><span>macOS 11 及以上</span><span>Apple 公证</span><span>繁中 · 简中 · English · 日本語</span></div>
     </div>
     <div class="hero-logo"><img src="/img/logo-512.webp" alt="Sanitized 图标：蓝色喷雾罐" width="512" height="512"></div>
   </div>
@@ -414,7 +414,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
     <div class="principles">
       <div class="principle"><span class="num">01</span><div><h4>所有删除都可以还原</h4><p>文件移到废纸篓，可疑文件移到隔离区。不会在没问过你的情况下永久删除任何东西。</p></div></div>
       <div class="principle"><span class="num">02</span><div><h4>不碰不该碰的文件</h4><p>虚拟机磁盘、Docker 的数据文件都受保护，没有删除按钮。Docker 清理永远不会动到卷。</p></div></div>
-      <div class="principle"><span class="num">03</span><div><h4>数据留在你的 Mac 上</h4><p>没有账户、没有追踪、没有分析。只有每天检查一次 Sanitized 新版本（可在设置中关闭）、运行漏洞检查、填入 abuse.ch 密钥或检查其他应用的更新时才会联网。</p></div></div>
+      <div class="principle"><span class="num">03</span><div><h4>数据留在你的 Mac 上</h4><p>没有账户、没有追踪、没有分析。只有检查与安装 Sanitized 新版本（点“立即更新”才会下载）、下载病毒库、运行漏洞检查或检查其他应用的更新时才会联网，都不会发送关于你的数据。</p></div></div>
       <div class="principle"><span class="num">04</span><div><h4>源代码公开，经 Apple 公证</h4><p>以 GPL-3.0 开源，任何人都能检查程序在做什么。安装包使用 Developer ID 签名并通过 Apple 公证。</p></div></div>
     </div>
   </div>
@@ -431,6 +431,7 @@ footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
       <div class="source"><span class="kind">内置 · 自动更新</span><h4>Apple XProtect</h4><p>macOS 内置、由 Apple 持续更新的恶意软件 YARA 规则，直接从你的 Mac 读取。</p></div>
       <div class="source"><span class="kind">可选 · 每日更新</span><h4>MalwareBazaar</h4><p>瑞士非营利组织 abuse.ch 的公开样本数据库。填入免费密钥后，每天下载最新的 Mac 恶意软件指纹。</p></div>
       <div class="source"><span class="kind">内置</span><h4>Objective-See</h4><p>专门研究 Mac 恶意软件的非营利组织。依据公开分析整理出各家族的安装位置规则。</p></div>
+      <div class="source"><span class="kind">内置 · 每 6 小时更新</span><h4>在线规则</h4><p>本项目在 GitHub 公开维护的病毒库列表。新发现的威胁无需等待新版本，几小时内就会送到每一台 Mac。</p></div>
     </div>
   </div>
 </section>

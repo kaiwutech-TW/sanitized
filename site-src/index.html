@@ -174,7 +174,7 @@
     <div class="principles">
       <div class="principle"><span class="num">01</span><div><h4 data-t>所有刪除都可以還原</h4><p data-t>檔案移到垃圾桶，可疑檔案移到隔離區。不會在沒問過你的情況下永久刪除任何東西。</p></div></div>
       <div class="principle"><span class="num">02</span><div><h4 data-t>不碰不該碰的檔案</h4><p data-t>虛擬機器磁碟、Docker 的資料檔都受保護，沒有刪除按鈕。Docker 清理永遠不會動到 volume。</p></div></div>
-      <div class="principle"><span class="num">03</span><div><h4 data-t>資料留在你的 Mac 上</h4><p data-t>沒有帳號、沒有追蹤、沒有分析。只有每天檢查一次 Sanitized 新版本（可在設定關閉）、執行漏洞檢查、填入 abuse.ch 金鑰或檢查其他 app 的更新時才會連網。</p></div></div>
+      <div class="principle"><span class="num">03</span><div><h4 data-t>資料留在你的 Mac 上</h4><p data-t>沒有帳號、沒有追蹤、沒有分析。只有檢查與安裝 Sanitized 新版本（按「立即更新」才會下載）、下載病毒碼、執行漏洞檢查或檢查其他 app 的更新時才會連網，都不會傳送關於你的資料。</p></div></div>
       <div class="principle"><span class="num">04</span><div><h4 data-t>原始碼公開，經 Apple 公證</h4><p data-t>以 GPL-3.0 開源，任何人都能檢查程式在做什麼。安裝檔使用 Developer ID 簽章並通過 Apple 公證。</p></div></div>
     </div>
   </div>
@@ -191,6 +191,7 @@
       <div class="source"><span class="kind" data-t>內建 · 自動更新</span><h4>Apple XProtect</h4><p data-t>macOS 內建、由 Apple 持續更新的惡意軟體 YARA 規則，直接從你的 Mac 讀取。</p></div>
       <div class="source"><span class="kind" data-t>選用 · 每日更新</span><h4>MalwareBazaar</h4><p data-t>瑞士非營利組織 abuse.ch 的公開樣本資料庫。填入免費金鑰後，每天下載最新的 Mac 惡意軟體指紋。</p></div>
       <div class="source"><span class="kind" data-t>內建</span><h4>Objective-See</h4><p data-t>專門研究 Mac 惡意軟體的非營利組織。依據公開分析整理出各家族的安裝位置規則。</p></div>
+      <div class="source"><span class="kind" data-t>內建 · 每 6 小時更新</span><h4 data-t>線上規則</h4><p data-t>本專案在 GitHub 公開維護的病毒碼清單。新發現的威脅不必等新版本，幾小時內就會送到每一台 Mac。</p></div>
     </div>
   </div>
 </section>

@@ -24,7 +24,7 @@ Files are moved to the Trash or the quarantine. Nothing is deleted permanently w
 
 Sanitized has no account, tracking or analytics. It connects to the internet only to:
 
-- check github.com once a day for a newer Sanitized version (turn it off in Settings; it never downloads or installs anything by itself),
+- check github.com for a newer Sanitized version at launch and every 6 hours (turn it off in Settings). A new version is downloaded only when you click **Update now**, and installed only if it is signed by this project's Developer ID and notarized by Apple; the old version goes to the Trash,
 - look up known vulnerabilities on [OSV.dev](https://osv.dev) when you run a vulnerability check (package names and versions only),
 - download this project's online malware rules (`data/online-rules.txt`, a plain public file) every 6 hours (turn automatic rule updates off on the Sources page),
 - download MalwareBazaar fingerprints once a day, only if you enter your own abuse.ch key,
